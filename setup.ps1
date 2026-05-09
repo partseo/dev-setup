@@ -36,7 +36,8 @@ function Show-Help {
     Write-Host ""
 }
 
-function Check-Tools {
+# PSUseApprovedVerbs: Check → Test
+function Test-Tools {
     Write-Host "  🔍 필수 도구 확인..." -ForegroundColor Cyan
     $tools = @{
         "git"  = "git --version"
@@ -61,7 +62,8 @@ function Set-GitConfig {
     Write-Host "  ✅ Git 전역 설정 완료" -ForegroundColor Green
 }
 
-function Clone-All {
+# PSUseApprovedVerbs: Clone → Invoke
+function Invoke-CloneAll {
     Write-Host "  📥 프로젝트 클론/업데이트..." -ForegroundColor Cyan
     foreach ($repo in $REPOS) {
         $repoPath = "$PROJECTS_DIR\$repo"
@@ -76,7 +78,8 @@ function Clone-All {
     }
 }
 
-function Pull-All {
+# PSUseApprovedVerbs: Pull → Sync
+function Sync-Repos {
     Write-Host "🔄 모든 프로젝트 최신화..." -ForegroundColor Cyan
     foreach ($repo in $REPOS) {
         $repoPath = "$PROJECTS_DIR\$repo"
@@ -89,15 +92,16 @@ function Pull-All {
     }
 }
 
-function Push-All {
+# PSUseApprovedVerbs: Push → Send
+function Send-Repos {
     Write-Host "🚀 모든 프로젝트 업로드..." -ForegroundColor Cyan
-    $hostname = hostname
+    $hostName = $env:COMPUTERNAME
     foreach ($repo in $REPOS) {
         $repoPath = "$PROJECTS_DIR\$repo"
         if (Test-Path "$repoPath\.git") {
             Write-Host "  ↑ $repo" -ForegroundColor Yellow
             git -C $repoPath add -A
-            git -C $repoPath commit -m "chore: auto-sync from $hostname" 2>$null
+            git -C $repoPath commit -m "chore: auto-sync from $hostName" 2>$null
             git -C $repoPath push
         }
     }
@@ -117,7 +121,7 @@ function Show-Status {
     }
 }
 
-function Install-Deps {
+function Install-Package {
     Write-Host "  📦 npm 패키지 설치..." -ForegroundColor Cyan
     foreach ($repo in $REPOS) {
         $repoPath = "$PROJECTS_DIR\$repo"
@@ -128,7 +132,8 @@ function Install-Deps {
     }
 }
 
-function Clean-Cache {
+# PSUseApprovedVerbs: Clean → Clear
+function Clear-DevCache {
     Write-Host "🧹 캐시 정리..." -ForegroundColor Cyan
     foreach ($repo in $REPOS) {
         $repoPath = "$PROJECTS_DIR\$repo"
@@ -138,7 +143,8 @@ function Clean-Cache {
     Write-Host "  ✅ 정리 완료" -ForegroundColor Green
 }
 
-function Run-Setup {
+# PSUseApprovedVerbs: Run → Invoke
+function Invoke-Setup {
     param([string]$Location)
     Write-Host ""
     Write-Host "══════════════════════════════════" -ForegroundColor Cyan
@@ -146,16 +152,16 @@ function Run-Setup {
     Write-Host "══════════════════════════════════" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "  Step 1/4: 필수 도구 확인..." -ForegroundColor White
-    Check-Tools
+    Test-Tools
     Write-Host ""
     Write-Host "  Step 2/4: Git 설정..." -ForegroundColor White
     Set-GitConfig
     Write-Host ""
     Write-Host "  Step 3/4: 프로젝트 클론/업데이트..." -ForegroundColor White
-    Clone-All
+    Invoke-CloneAll
     Write-Host ""
     Write-Host "  Step 4/4: 패키지 설치..." -ForegroundColor White
-    Install-Deps
+    Install-Package
     Write-Host ""
     Write-Host "══════════════════════════════════" -ForegroundColor Green
     Write-Host "  ✅ $Location 시스템 셋업 완료!" -ForegroundColor Green
@@ -165,15 +171,15 @@ function Run-Setup {
 
 # 메인 실행
 switch ($Target) {
-    "MP-SYSTEM"    { Run-Setup "MP (마포)" }
-    "GM-SYSTEM"    { Run-Setup "GM (광명)" }
-    "HOME-SYSTEM"  { Run-Setup "HOME (집)" }
-    "pull-all"     { Pull-All }
-    "push-all"     { Push-All }
+    "MP-SYSTEM"    { Invoke-Setup "MP (마포)" }
+    "GM-SYSTEM"    { Invoke-Setup "GM (광명)" }
+    "HOME-SYSTEM"  { Invoke-Setup "HOME (집)" }
+    "pull-all"     { Sync-Repos }
+    "push-all"     { Send-Repos }
     "status"       { Show-Status }
-    "clone-all"    { Clone-All }
-    "install-deps" { Install-Deps }
-    "check-tools"  { Check-Tools }
-    "clean"        { Clean-Cache }
+    "clone-all"    { Invoke-CloneAll }
+    "install-deps" { Install-Package }
+    "check-tools"  { Test-Tools }
+    "clean"        { Clear-DevCache }
     default        { Show-Help }
 }
